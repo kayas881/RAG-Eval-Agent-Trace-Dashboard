@@ -1,12 +1,10 @@
 # RAG Eval + Agent Trace Dashboard
 
-A production-style RAG (Retrieval Augmented Generation) pipeline with full observability, trace collection, and evaluation metrics. Built to demonstrate understanding of AI Gateway abstraction, RAG pipelines, and platform engineering principles.
-
-![Dashboard Preview](https://img.shields.io/badge/Status-Demo-blue) ![Node.js](https://img.shields.io/badge/Node.js-18+-green) ![Next.js](https://img.shields.io/badge/Next.js-15-black)
+A RAG (Retrieval Augmented Generation) pipeline with trace collection and evaluation metrics. Built to demonstrate AI Gateway abstraction, observability, and platform engineering principles.
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -44,41 +42,38 @@ flowchart LR
 
 ---
 
-## ✨ Features
+## Features
 
-| Feature | Description |
-|---------|-------------|
-| **Document Ingestion** | Upload PDF/TXT files, automatic chunking with mock embeddings |
-| **RAG Pipeline** | Cosine similarity retrieval with context injection |
-| **AI Gateway** | Abstraction layer supporting TrueFoundry/Groq via OpenAI-compatible API |
-| **Trace Collection** | Full request/response logging with SQLite persistence |
-| **Visual Pipeline** | See the flow: Query → Retrieval → Prompt → LLM → Response |
-| **Evaluation Metrics** | Latency and token usage analytics with Recharts |
+- **Document Ingestion** - Upload PDF/TXT files with automatic chunking
+- **RAG Pipeline** - Cosine similarity retrieval with context injection
+- **AI Gateway** - Abstraction layer for TrueFoundry/Groq via OpenAI-compatible API
+- **Trace Collection** - Request/response logging with SQLite
+- **Visual Pipeline** - Query → Retrieval → Prompt → LLM → Response
+- **Evaluation Metrics** - Latency and token analytics with Recharts
 
 ---
 
-## 🚀 Quick Start
+## Getting Started
 
 ### Prerequisites
 - Node.js 18+
 - npm
 
-### 1. Clone & Install
+### Installation
 
 ```bash
+# Clone
 git clone https://github.com/kayas881/rag-eval-dashboard.git
 cd rag-eval-dashboard
 
 # Backend
-cd backend
-npm install
+cd backend && npm install
 
 # Frontend
-cd ../frontend
-npm install
+cd ../frontend && npm install
 ```
 
-### 2. Configure Environment
+### Configuration
 
 Create `backend/.env`:
 ```env
@@ -86,147 +81,72 @@ AI_GATEWAY_BASE_URL=https://gateway.truefoundry.ai
 AI_GATEWAY_API_KEY=your_api_key_here
 ```
 
-### 3. Run
+### Running
 
 ```bash
-# Terminal 1 - Backend
+# Terminal 1 - Backend (port 3001)
 cd backend && npm run dev
 
-# Terminal 2 - Frontend  
+# Terminal 2 - Frontend (port 3000)
 cd frontend && npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000)
-
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 truefoundry/
 ├── backend/
-│   ├── src/
-│   │   ├── server.ts           # Express entry point
-│   │   ├── routes/index.ts     # API endpoints
-│   │   ├── rag/
-│   │   │   ├── store.ts        # Vector store implementation
-│   │   │   ├── ingestion.ts    # Document processing
-│   │   │   ├── retrieval.ts    # Context retrieval
-│   │   │   └── embeddings.ts   # Mock embeddings
-│   │   ├── gateway/
-│   │   │   └── aiGateway.ts    # LLM abstraction layer
-│   │   └── db/
-│   │       ├── sqlite.ts       # Database setup
-│   │       └── trace.ts        # Trace CRUD operations
-│   └── package.json
+│   └── src/
+│       ├── server.ts           # Express entry point
+│       ├── routes/index.ts     # API endpoints
+│       ├── rag/                # Vector store, ingestion, retrieval
+│       ├── gateway/            # LLM abstraction layer
+│       └── db/                 # SQLite + trace operations
 │
-├── frontend/
-│   ├── src/
-│   │   ├── app/
-│   │   │   ├── page.tsx        # Document ingestion UI
-│   │   │   ├── ask/page.tsx    # Query interface
-│   │   │   ├── traces/page.tsx # Trace list
-│   │   │   ├── traces/[id]/    # Trace detail + visual pipeline
-│   │   │   └── eval/page.tsx   # Evaluation dashboard
-│   │   ├── components/
-│   │   │   └── Navbar.tsx
-│   │   └── lib/api.ts          # API client
-│   └── package.json
+└── frontend/
+    └── src/
+        ├── app/
+        │   ├── page.tsx        # Document upload
+        │   ├── ask/            # Query interface
+        │   ├── traces/         # Trace list + detail view
+        │   └── eval/           # Evaluation dashboard
+        └── lib/api.ts          # API client
 ```
 
 ---
 
-## 🔧 API Endpoints
+## API
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| `POST` | `/upload` | Upload and process document |
-| `POST` | `/query` | Ask a question (RAG pipeline) |
-| `GET` | `/traces` | List all traces |
-| `GET` | `/traces/:id` | Get trace details |
-
-### Example Query
-
-```bash
-curl -X POST http://localhost:3001/query \
-  -H "Content-Type: application/json" \
-  -d '{"question": "What skills does Ayan have?"}'
-```
+| POST | `/upload` | Upload and process document |
+| POST | `/query` | Ask a question |
+| GET | `/traces` | List all traces |
+| GET | `/traces/:id` | Get trace details |
 
 ---
 
-## 🎯 Key Design Decisions
+## Design Notes
 
-### AI Gateway Abstraction
-The `aiGateway.ts` provides a unified interface for calling any LLM provider:
-- Supports TrueFoundry AI Gateway (OpenAI-compatible)
-- Easy to swap between Groq, OpenAI, or local models
-- Captures latency and token metrics automatically
+**AI Gateway**: The `aiGateway.ts` provides a unified interface for LLM providers. Currently uses TrueFoundry with Groq, but can be swapped for OpenAI or local models.
 
-### Trace Collection
-Every query is logged with:
-- Original question
-- Retrieved context chunks
-- System prompt sent to LLM
-- Model response + latency + token count
+**Traces**: Every query logs the original question, retrieved chunks, system prompt, and response metrics (latency, tokens).
 
-### Mock Embeddings
-For demo purposes, uses deterministic vector generation based on text characteristics. In production, replace with:
-- OpenAI `text-embedding-3-small`
-- Cohere embeddings
-- Local sentence-transformers
+**Embeddings**: Uses mock embeddings for demo. In production, swap for OpenAI or Cohere embeddings.
 
 ---
 
-## 📊 Evaluation Panel
+## Tech Stack
 
-The `/eval` page displays:
-- **Average Latency** across all queries
-- **Token Usage** per query (prompt + completion)
-- **Query Volume** over time
-
-Built with Recharts for interactive visualizations.
+- **Backend**: Node.js, Express, TypeScript, SQLite
+- **Frontend**: Next.js 15, Tailwind CSS, Recharts
+- **AI**: TrueFoundry AI Gateway, Groq (Llama 3.1 8B)
 
 ---
 
-## 🛠️ Tech Stack
+## Author
 
-**Backend:**
-- Node.js + Express
-- TypeScript
-- SQLite (better-sqlite3)
-- node-fetch
-
-**Frontend:**
-- Next.js 15 (App Router)
-- Tailwind CSS
-- Recharts
-
-**AI:**
-- TrueFoundry AI Gateway
-- Groq (Llama 3.1 8B)
-
----
-
-## 🚧 Future Improvements
-
-- [ ] Real embeddings (OpenAI/Cohere)
-- [ ] Hybrid search (keyword + semantic)
-- [ ] RAGAS evaluation metrics
-- [ ] Multi-document support
-- [ ] Streaming responses
-- [ ] Docker deployment
-
----
-
-## 👤 Author
-
-**Ayan Salmani**
-- GitHub: [@kayas881](https://github.com/kayas881)
-- Email: ayan.salmani.dev@gmail.com
-
----
-
-## 📄 License
-
-MIT License - feel free to use this for learning or as a starting point for your own projects.
+Ayan Salmani  
+[GitHub](https://github.com/kayas881) · ayan.salmani.dev@gmail.com
