@@ -1,0 +1,28 @@
+Ayan Salmani - Professional Profile
+
+Ayan Salmani is a software developer based in Mumbai, India. He has experience in building AI-powered applications, web development, and working with large language models.
+
+Education:
+- Bachelor's degree in Computer Science from Mumbai University
+- Completed coursework in Machine Learning and Natural Language Processing
+
+Skills:
+- Programming Languages: Python, JavaScript, TypeScript
+- Frameworks: React, Next.js, Node.js, Express
+- AI/ML: LangChain, OpenAI, Embeddings, RAG Pipelines
+- Databases: PostgreSQL, SQLite, MongoDB
+- Tools: Git, Docker, VS Code
+
+Projects:
+1. RAG Eval Dashboard - A comprehensive dashboard for evaluating Retrieval Augmented Generation pipelines with trace collection and analytics.
+
+2. College Assistant Chatbot - An AI-powered chatbot to help students with academic queries.
+
+3. Ayaka Discord Bot - A feature-rich Discord bot with various automation capabilities.
+
+Contact:
+- Email: ayan.salmani.dev@gmail.com
+- GitHub: github.com/kayas881
+- Phone: +91 9137378738
+
+Ayan is passionate about building intelligent systems and contributing to open-source projects. He is currently exploring opportunities in AI/ML engineering and full-stack development.

@@ -37,9 +37,15 @@ router.post('/query', async (req: any, res: any) => {
         const contextText = retrievedChunks.map(c => c.text).join('\n\n');
         const systemPrompt = `You are a helpful assistant. Use the following context to answer the user's question:\n\n${contextText}`;
 
+        console.log('=== DEBUG ===');
+        console.log('Question:', question);
+        console.log('Retrieved chunks:', retrievedChunks.length);
+        console.log('Context preview:', contextText.substring(0, 500));
+        console.log('=============');
+
         // 3. Call Gateway
         const response = await callLLM({
-            model: 'mock-mistral',
+            model: 'groq/llama-3-1-8b-instant',
             messages: [
                 { role: 'system', content: systemPrompt },
                 { role: 'user', content: question }

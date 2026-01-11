@@ -24,4 +24,4 @@ app.use('/api', apiRoutes);
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
 });
-// Restart trigger for Groq env vars
+// Restart trigger

@@ -1,4 +1,6 @@
-import axios from 'axios';
+import dotenv from 'dotenv';
+import fetch from 'node-fetch';
+dotenv.config();
 
 export interface LLMRequest {
     model: string;
@@ -14,81 +16,64 @@ export interface LLMResponse {
     traceId?: string;
 }
 
+const AI_GATEWAY_BASE_URL = process.env.AI_GATEWAY_BASE_URL || 'https://gateway.truefoundry.ai';
+const AI_GATEWAY_API_KEY = process.env.AI_GATEWAY_API_KEY || '';
+
 export async function callLLM(request: LLMRequest): Promise<LLMResponse> {
     const startTime = Date.now();
 
-    const endpoint = process.env.AI_GATEWAY_URL;
-    const apiKey = process.env.AI_GATEWAY_API_KEY;
-    const model = process.env.AI_MODEL_NAME || request.model;
-
-    if (!endpoint || !apiKey) {
-        console.warn("Missing AI Gateway Config. Falling back to Mock.");
-        console.warn("Debug - Endpoint:", endpoint ? "Found" : "Missing");
-        console.warn("Debug - API Key:", apiKey ? "Found" : "Missing");
-        return mockCallLLM(request);
-    }
+    console.log('Calling AI Gateway:', `${AI_GATEWAY_BASE_URL}/chat/completions`);
+    console.log('Model:', request.model);
 
     try {
-        const response = await axios.post(endpoint, {
-            model: model,
-            messages: request.messages,
-            temperature: 0.7
-        }, {
+        const response = await fetch(`${AI_GATEWAY_BASE_URL}/chat/completions`, {
+            method: 'POST',
             headers: {
-                'Authorization': `Bearer ${apiKey}`,
-                'Content-Type': 'application/json'
-            }
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${AI_GATEWAY_API_KEY}`,
+            },
+            body: JSON.stringify({
+                model: request.model,
+                messages: request.messages,
+                max_tokens: 1024,
+            }),
         });
 
-        const data = response.data as any;
+        if (!response.ok) {
+            const errorText = await response.text();
+            console.error('AI Gateway Error:', response.status, errorText);
+            throw new Error(`AI Gateway returned ${response.status}: ${errorText}`);
+        }
+
+        const data = await response.json() as any;
         const endTime = Date.now();
 
+        const output = data.choices?.[0]?.message?.content || 'No response generated';
+        const usage = data.usage || { prompt_tokens: 0, completion_tokens: 0 };
+
+        console.log('AI Gateway Response received, latency:', endTime - startTime, 'ms');
+
         return {
-            model: data.model || model,
+            model: data.model || request.model,
             latencyMs: endTime - startTime,
             tokens: {
-                prompt: data.usage?.prompt_tokens || 0,
-                completion: data.usage?.completion_tokens || 0
+                prompt: usage.prompt_tokens,
+                completion: usage.completion_tokens
             },
-            output: data.choices?.[0]?.message?.content || "",
+            output,
             traceId: request.traceId
         };
+    } catch (error) {
+        console.error('Error calling AI Gateway:', error);
 
-    } catch (error: any) {
-        console.error("AI Gateway Call Failed:", error.response?.data || error.message);
-        // Fallback or throw? For demo stability, let's fallback to mock but log error.
-        // But user asked for REAL api, so let's maybe just throw or return an error message in the output.
-        // Better: Return a "Error Response" so dashboard sees it.
+        // Fallback to mock response if API fails
         const endTime = Date.now();
         return {
-            model: model,
+            model: request.model,
             latencyMs: endTime - startTime,
             tokens: { prompt: 0, completion: 0 },
-            output: `[ERROR] AI Gateway call failed: ${error.message}. Check console logs.`,
+            output: `[ERROR] Failed to call AI Gateway: ${error instanceof Error ? error.message : 'Unknown error'}`,
             traceId: request.traceId
         };
     }
-}
-
-async function mockCallLLM(request: LLMRequest): Promise<LLMResponse> {
-    // ... existing mock logic ...
-    const startTime = Date.now();
-    const query = request.messages.find(m => m.role === 'user')?.content || '';
-    const latency = Math.floor(Math.random() * 800) + 200;
-    await new Promise(resolve => setTimeout(resolve, latency));
-
-    const output = `[MOCK RESPONSE] Based on the context provided, here is the answer to: "${query.substring(0, 50)}..."\n\n(AI Gateway Config Missing - Check .env)`;
-
-    const endTime = Date.now();
-
-    return {
-        model: request.model,
-        latencyMs: endTime - startTime,
-        tokens: {
-            prompt: Math.floor(query.length / 4),
-            completion: Math.floor(output.length / 4)
-        },
-        output,
-        traceId: request.traceId
-    };
 }
